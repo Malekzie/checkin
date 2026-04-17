@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.bun/
+.pnp/
+.pnp.*
+
+# Build outputs
+dist/
+build/
+.svelte-kit/
+.vite/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Testing
+coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# Misc
+.cache/
+.turbo/
