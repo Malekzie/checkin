@@ -112,7 +112,7 @@ When the Drizzle `apps/api/src/db/migrations/` directory exists, it must be comm
 
 - `docs/architecture.md` — system design and decisions (type chain, auth posture, deploy target).
 - `docs/data-model.md` — entities, invariants, conflict detection, partial-coverage splitting algorithm.
-- `docs/build-guide.md` — **historical.** Original phase-by-phase teaching doc from when CheckIn was scaffolded as an empty-file exercise. Architectural content (type chain, Zod/Drizzle seam, `AppType` rule) is still correct; procedural phase-by-phase instructions are obsolete. Prefer `architecture.md` / `data-model.md` for current design.
+- `docs/build-guide.md` — operational checklist: 8 phases from Drizzle init → Hono shell → Better Auth → first protected route → Zod OpenAPI → Scalar → SvelteKit wire-up → CI unblock. Each phase ends with a verifiable checkpoint. Use this to bring the scaffold online.
 - `README.md` — high-level overview for humans (portfolio framing).
 
 ## GitNexus usage during scaffolding
@@ -122,7 +122,7 @@ The GitNexus block below is auto-managed (anything inside the `<!-- gitnexus:* -
 While scaffolding:
 
 - Skip `impact` on stub/empty files — blast radius of a 9-line `Hello Hono!` is meaningless.
-- `query` / `context` return thin results; prefer reading `docs/build-guide.md` for intent and grep for structural navigation.
+- `query` / `context` return thin results; prefer reading `docs/architecture.md` + `docs/build-guide.md` for intent and grep for structural navigation.
 - `detect_changes` before commit is still useful — catches surprise edits to workspace configs or scaffolded files.
 - Re-analyze after each build-guide phase (`npx gitnexus analyze`) — the auto-hook on `git commit` handles most of this.
 
@@ -131,7 +131,7 @@ Treat the GitNexus rules as fully binding once Phase 3 (routes + `AppType` expor
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **checkin** (143 symbols, 140 relationships, 0 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **checkin** (166 symbols, 159 relationships, 0 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 
