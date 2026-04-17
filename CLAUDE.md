@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repo state: scaffolding
 
-This is an early-phase skeleton. Most domain files are empty or unwritten. `docs/build-guide.md` is the authoritative roadmap — it walks phase-by-phase through what should exist and why. Before implementing anything non-trivial, consult that guide to see which phase a task belongs to and what has been completed.
+This is an early-phase skeleton. Most domain files are empty or unwritten. `docs/architecture.md` and `docs/data-model.md` hold the design rationale; read those before implementing domain logic.
 
 Current reality check:
 
 - `apps/api/src/index.ts` is a stub Hono "Hello" app. No DB client, routes, migrations, or `AppType` export yet.
-- `apps/api/src/db/`, `apps/api/drizzle.config.ts`, `apps/api/src/routes/` do not exist (shown as `D` in `git status`).
-- `apps/web/` has been scaffolded via `sv create` and currently contains vitest example files in `src/lib/vitest-examples/` that should be treated as deletable boilerplate, not reference code.
+- `apps/api/src/db/`, `apps/api/drizzle.config.ts`, `apps/api/src/routes/` do not exist.
 - `packages/shared/src/schemas/` is empty. `packages/api-client/src/index.ts` is empty.
+- User is building the API + SvelteKit scaffold themselves — don't pre-fill those files unless asked.
 
 ## Stack
 
@@ -100,17 +100,9 @@ Drizzle is a server-only library (uses `postgres`, Node APIs). The web bundle ca
 
 When adding a new workspace dependency, remember to `bun install` at the root — the error `"Cannot find module '@checkin/..."` during dev almost always means the workspace link wasn't refreshed.
 
-## Known inconsistencies in the scaffold
+## Data ownership: API only
 
-The current tree has a few leftover/drifted files from an earlier .NET-based plan. Treat these as bugs to fix rather than patterns to imitate:
-
-- **`infra/docker-compose.yml`** has an `api` service still configured for .NET (`ASPNETCORE_*` env vars, `dotnet watch`, `Checkin.Api/bin` volumes). The real API is Bun. This service definition needs to be rewritten to use `oven/bun:1` before `just dev` will work for the API. Until then, use `just db-only` + run the API directly with `bun run --filter @checkin/api dev`.
-- **`justfile`** `test` and `build` recipes still call `dotnet test` / `dotnet publish`. Remove the `dotnet` lines when touching those recipes.
-- **`.env.example`** uses legacy `shiftshare` names (`POSTGRES_USER=shiftshare`, `DATABASE_URL=postgres://shiftshare:...`). The project renamed to `checkin`; update these and any local `.env` to match `docker-compose.yml`'s defaults (`checkin` / `checkin_dev`).
-- **`apps/web/drizzle.config.ts`** exists and points at `src/lib/server/db/schema.ts`. Per the build guide the canonical DB schema lives in `apps/api/src/db/schema.ts` owned by the API. The web-side drizzle config is likely a `sv create` artifact — clarify ownership before adding a second schema.
-- **`apps/api/src/index.ts`** is the stub `new Hono()` / `Hello Hono!` template. It does not yet export `AppType`, mount CORS, or wire routes. Phase 3 of the build guide is the work to do this correctly.
-
-If a task requires one of these to be correct first, fix it as part of the task rather than working around it.
+Schema and migrations live in `apps/api/src/db/` and nowhere else. The web workspace is pure UI — no Drizzle config, no direct DB access, no `lib/server/db/`. Those were deleted as `sv create` artifacts. If web needs data, it goes through the Hono API via the typed `hc<AppType>` client. Keep it that way.
 
 ## Migrations are part of the schema history
 
@@ -118,8 +110,9 @@ When the Drizzle `apps/api/src/db/migrations/` directory exists, it must be comm
 
 ## Where to look
 
-- `docs/build-guide.md` — phase-by-phase implementation roadmap (read this before starting meaningful work).
-- `docs/architecture.md`, `docs/data-model.md` — currently empty; will become the design-rationale home for non-obvious decisions (conflict detection, partial-coverage splitting).
+- `docs/architecture.md` — system design and decisions (type chain, auth posture, deploy target).
+- `docs/data-model.md` — entities, invariants, conflict detection, partial-coverage splitting algorithm.
+- `docs/build-guide.md` — **historical.** Original phase-by-phase teaching doc from when CheckIn was scaffolded as an empty-file exercise. Architectural content (type chain, Zod/Drizzle seam, `AppType` rule) is still correct; procedural phase-by-phase instructions are obsolete. Prefer `architecture.md` / `data-model.md` for current design.
 - `README.md` — high-level overview for humans (portfolio framing).
 
 ## GitNexus usage during scaffolding
@@ -138,7 +131,7 @@ Treat the GitNexus rules as fully binding once Phase 3 (routes + `AppType` expor
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **checkin** (120 symbols, 117 relationships, 0 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **checkin** (143 symbols, 140 relationships, 0 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 

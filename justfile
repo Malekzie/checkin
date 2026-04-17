@@ -1,4 +1,4 @@
-# ShiftShare — top-level task runner
+# CheckIn — top-level task runner
 # Install just: https://github.com/casey/just
 # Run `just` to list all recipes.
 
@@ -35,6 +35,10 @@ dev:
 dev-detached:
     docker compose -f infra/docker-compose.yml up -d
 
+# Start only Postgres (use when running api/web directly on the host with `bun run dev`)
+db-only:
+    docker compose -f infra/docker-compose.yml up postgres -d
+
 # Stop the stack
 down:
     docker compose -f infra/docker-compose.yml down
@@ -53,16 +57,20 @@ psql:
         psql -U $POSTGRES_USER -d $POSTGRES_DB
 
 # ========================
-# Code generation
+# Database
 # ========================
 
-# Regenerate TypeScript types from the live API's OpenAPI spec
-gen-types:
-    bun run gen:types
+# Generate Drizzle migration SQL from schema changes
+db-generate:
+    bun run db:generate
 
-# Seed the database with sample data
-seed:
-    bun run seed
+# Apply pending migrations
+db-migrate:
+    bun run db:migrate
+
+# Open Drizzle Studio
+db-studio:
+    bun run db:studio
 
 # ========================
 # Quality
@@ -83,7 +91,6 @@ format-check:
 # Run all tests across the repo
 test:
     bun run test
-    cd apps/api && dotnet test
 
 # ========================
 # Build
@@ -92,7 +99,6 @@ test:
 # Build all apps for production
 build:
     bun run build
-    cd apps/api && dotnet publish -c Release
 
 # ========================
 # Utility
@@ -100,4 +106,4 @@ build:
 
 # Show project structure (requires `tree`)
 tree:
-    tree -I 'node_modules|bin|obj|.svelte-kit|build|dist' -L 3
+    tree -I 'node_modules|.svelte-kit|build|dist|.gitnexus' -L 3

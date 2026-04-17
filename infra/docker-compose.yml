@@ -10,9 +10,9 @@ services:
     container_name: checkin-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-checkin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
-      POSTGRES_DB: ${POSTGRES_DB:-checkin_dev}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - '${POSTGRES_PORT:-5432}:5432'
     volumes:
@@ -24,28 +24,22 @@ services:
       retries: 10
 
   api:
-    build:
-      context: ../apps/api
-      dockerfile: Dockerfile
-      target: dev
+    image: oven/bun:1
     container_name: checkin-api
     restart: unless-stopped
+    working_dir: /app
     environment:
-      ConnectionStrings__Default: ${ConnectionStrings__Default}
-      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
-      ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:5000}
-      Jwt__Issuer: ${Jwt__Issuer}
-      Jwt__Audience: ${Jwt__Audience}
-      Jwt__SigningKey: ${Jwt__SigningKey}
-      DOTNET_USE_POLLING_FILE_WATCHER: '1'
+      DATABASE_URL: ${DATABASE_URL}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      PORT: '5000'
+      HOST: 0.0.0.0
+    command: >
+      sh -c "bun install && bun run --filter @checkin/api dev"
     ports:
       - '5000:5000'
     volumes:
-      # Mount source for hot reload via `dotnet watch`
-      - ../apps/api:/src
-      # Anonymous volumes to keep container's build output separate from host
-      - /src/Checkin.Api/bin
-      - /src/Checkin.Api/obj
+      - ../:/app
+      - api_node_modules:/app/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -72,4 +66,5 @@ services:
 
 volumes:
   pgdata:
+  api_node_modules:
   web_node_modules:
