@@ -37,3 +37,6 @@ Thumbs.db
 # Misc
 .cache/
 .turbo/
+.cache/
+.gitnexus
+.claude
