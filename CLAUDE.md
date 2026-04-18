@@ -112,7 +112,7 @@ When the Drizzle `apps/api/src/db/migrations/` directory exists, it must be comm
 
 - `docs/architecture.md` — system design and decisions (type chain, auth posture, deploy target).
 - `docs/data-model.md` — entities, invariants, conflict detection, partial-coverage splitting algorithm.
-- `docs/build-guide.md` — operational checklist: 8 phases from Drizzle init → Hono shell → Better Auth → first protected route → Zod OpenAPI → Scalar → SvelteKit wire-up → CI unblock. Each phase ends with a verifiable checkpoint. Use this to bring the scaffold online.
+- `docs/checklist.md` — 8-phase build checklist (Drizzle → Hono → Better Auth → protected route → Zod OpenAPI → Scalar → SvelteKit → CI). Each phase ends with a verifiable checkpoint.
 - `README.md` — high-level overview for humans (portfolio framing).
 
 ## GitNexus usage during scaffolding
@@ -131,7 +131,7 @@ Treat the GitNexus rules as fully binding once Phase 3 (routes + `AppType` expor
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **checkin** (156 symbols, 150 relationships, 0 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **checkin** (163 symbols, 159 relationships, 0 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 
